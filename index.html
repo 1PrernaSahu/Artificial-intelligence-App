@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Project Hub</title>
+    <style>
+        :root {
+            --primary-color: #2196F3;
+            --secondary-color: #4CAF50;
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-color: #ffffff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        h1 { margin-bottom: 40px; color: var(--primary-color); }
+        .projects {
+            display: flex;
+            gap: 30px;
+            max-width: 800px;
+        }
+        .card {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            flex: 1;
+            text-align: center;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.4);
+            transition: transform 0.2s;
+        }
+        .card:hover { transform: translateY(-5px); }
+        .card h2 { margin-top: 0; color: var(--secondary-color); }
+        .card p { color: #ccc; margin-bottom: 25px; line-height: 1.5; }
+        .btn {
+            display: inline-block;
+            background-color: var(--primary-color);
+            color: white;
+            text-decoration: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: bold;
+            transition: background 0.2s;
+        }
+        .btn:hover { background-color: #1976D2; }
+    </style>
+</head>
+<body>
+    <h1>AI Concepts: Interactive Demonstrations</h1>
+    <div class="projects">
+        <div class="card">
+            <h2>Tic-Tac-Toe vs AI</h2>
+            <br>
+            <a href="tictactoe.html" class="btn">Play Game</a>
+        </div>
+        <div class="card">
+            <h2>Missionaries & Cannibals</h2>
+            <br>
+            <a href="missionaries.html" class="btn">Play Game</a>
+        </div>
+    </div>
+</body>
+</html>

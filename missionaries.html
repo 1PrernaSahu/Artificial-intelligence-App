@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missionaries and Cannibals</title>
+    <link rel="stylesheet" href="missionaries.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Missionaries & Cannibals</h1>
+        
+        <div class="ui-bar">
+            <a href="index.html" class="btn" style="background-color: #555; text-decoration: none; padding: 10px 20px; border-radius: 6px; color: white;">← Back</a>
+            <button id="restartBtn">Restart Puzzle</button>
+            <button id="solveBtn">Auto-Solve (BFS)</button>
+        </div>
+        
+        <div id="statusMessage">Get everyone across the river! Watch out: if Cannibals outnumber Missionaries, they will be eaten!</div>
+        
+        <div class="game-area">
+            <div class="bank left-bank" id="leftBank">
+                <h3>Left Bank</h3>
+                <div class="characters" id="leftChars"></div>
+            </div>
+            
+            <div class="river">
+                <div class="boat" id="boat">
+                    <div class="boat-slots" id="boatChars"></div>
+                    <button id="moveBoatBtn">Row Boat ➔</button>
+                </div>
+            </div>
+            
+            <div class="bank right-bank" id="rightBank">
+                <h3>Right Bank</h3>
+                <div class="characters" id="rightChars"></div>
+            </div>
+        </div>
+        
+        <div id="solutionSteps"></div>
+    </div>
+    <script src="missionaries.js"></script>
+</body>
+</html>

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Tic-Tac-Toe</title>
+    <style>
+        :root {
+            --primary-color: #4CAF50;
+            --secondary-color: #2196F3;
+            --bg-color: #121212;
+            --text-color: #ffffff;
+            --board-bg: #1e1e1e;
+            --cell-border: #333333;
+            --x-color: #ff5252;
+            --o-color: #448aff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .container {
+            text-align: center;
+            background-color: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+        }
+
+        h1 { margin-top: 0; color: var(--primary-color); }
+        .game-info { font-size: 1.2rem; margin-bottom: 20px; font-weight: bold; }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            background-color: var(--cell-border);
+            padding: 10px;
+            border-radius: 8px;
+            margin: 0 auto 20px auto;
+            width: 300px;
+            height: 300px;
+        }
+
+        .cell {
+            background-color: var(--board-bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 4rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border-radius: 4px;
+        }
+
+        .cell:hover { background-color: #2a2a2a; }
+        .cell.x { color: var(--x-color); }
+        .cell.o { color: var(--o-color); }
+
+        button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1.1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background-color: #45a049; }
+        .back-link { display: block; margin-top: 20px; color: #aaa; text-decoration: none; }
+        .back-link:hover { color: white; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Tic-Tac-Toe vs AI</h1>
+        <div class="game-info">
+            <p id="status">Player (X) Turn</p>
+        </div>
+        <div class="board" id="board">
+            <div class="cell" data-index="0"></div>
+            <div class="cell" data-index="1"></div>
+            <div class="cell" data-index="2"></div>
+            <div class="cell" data-index="3"></div>
+            <div class="cell" data-index="4"></div>
+            <div class="cell" data-index="5"></div>
+            <div class="cell" data-index="6"></div>
+            <div class="cell" data-index="7"></div>
+            <div class="cell" data-index="8"></div>
+        </div>
+        <button id="restartBtn">Restart Game</button>
+        <a href="index.html" class="back-link">← Back to Dashboard</a>
+    </div>
+
+    <script>
+        const cells = document.querySelectorAll('.cell');
+        const statusText = document.getElementById('status');
+        const restartBtn = document.getElementById('restartBtn');
+
+        const PLAYER_X = 'X'; 
+        const PLAYER_O = 'O'; 
+        let board = ['', '', '', '', '', '', '', '', ''];
+        let gameActive = true;
+
+        const winPatterns = [
+            [0, 1, 2], [3, 4, 5], [6, 7, 8],
+            [0, 3, 6], [1, 4, 7], [2, 5, 8],
+            [0, 4, 8], [2, 4, 6]            
+        ];
+
+        function initGame() {
+            cells.forEach(cell => {
+                cell.addEventListener('click', handleCellClick);
+                cell.textContent = '';
+                cell.classList.remove('x', 'o');
+            });
+            restartBtn.addEventListener('click', restartGame);
+            statusText.textContent = `Player (${PLAYER_X}) Turn`;
+        }
+
+        function handleCellClick(e) {
+            const cellIndex = e.target.getAttribute('data-index');
+            if (board[cellIndex] !== '' || !gameActive) return;
+
+            makeMove(cellIndex, PLAYER_X);
+            if (!checkWinner() && gameActive) {
+                statusText.textContent = `AI (${PLAYER_O}) is thinking...`;
+                setTimeout(aiMove, 100); 
+            }
+        }
+
+        function makeMove(index, player) {
+            board[index] = player;
+            cells[index].textContent = player;
+            cells[index].classList.add(player.toLowerCase());
+        }
+
+        function aiMove() {
+            let bestScore = -Infinity;
+            let bestMove = -1;
+
+            for (let i = 0; i < board.length; i++) {
+                if (board[i] === '') {
+                    board[i] = PLAYER_O;
+                    let score = minimax(board, 0, false, -Infinity, Infinity);
+                    board[i] = '';
+                    
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = i;
+                    }
+                }
+            }
+
+            if (bestMove !== -1) {
+                makeMove(bestMove, PLAYER_O);
+                checkWinner();
+                if (gameActive) {
+                    statusText.textContent = `Player (${PLAYER_X}) Turn`;
+                }
+            }
+        }
+
+        const scores = { 'X': -10, 'O': 10, 'tie': 0 };
+
+        function minimax(boardState, depth, isMaximizing, alpha, beta) {
+            let result = evaluateBoard(boardState);
+            if (result !== null) return scores[result];
+
+            if (isMaximizing) {
+                let bestScore = -Infinity;
+                for (let i = 0; i < boardState.length; i++) {
+                    if (boardState[i] === '') {
+                        boardState[i] = PLAYER_O;
+                        let score = minimax(boardState, depth + 1, false, alpha, beta);
+                        boardState[i] = '';
+                        bestScore = Math.max(score, bestScore);
+                        alpha = Math.max(alpha, score);
+                        if (beta <= alpha) break; 
+                    }
+                }
+                return bestScore;
+            } else {
+                let bestScore = Infinity;
+                for (let i = 0; i < boardState.length; i++) {
+                    if (boardState[i] === '') {
+                        boardState[i] = PLAYER_X;
+                        let score = minimax(boardState, depth + 1, true, alpha, beta);
+                        boardState[i] = '';
+                        bestScore = Math.min(score, bestScore);
+                        beta = Math.min(beta, score);
+                        if (beta <= alpha) break; 
+                    }
+                }
+                return bestScore;
+            }
+        }
+
+        function evaluateBoard(boardState) {
+            for (let condition of winPatterns) {
+                const [a, b, c] = condition;
+                if (boardState[a] && boardState[a] === boardState[b] && boardState[a] === boardState[c]) {
+                    return boardState[a];
+                }
+            }
+            if (!boardState.includes('')) return 'tie';
+            return null;
+        }
+
+        function checkWinner() {
+            for (let condition of winPatterns) {
+                const [a, b, c] = condition;
+                if (board[a] && board[a] === board[b] && board[a] === board[c]) {
+                    statusText.textContent = board[a] === PLAYER_X ? 'You Win!' : 'AI Wins!';
+                    gameActive = false;
+                    return true;
+                }
+            }
+            if (!board.includes('')) {
+                statusText.textContent = 'Draw!';
+                gameActive = false;
+                return true;
+            }
+            return false;
+        }
+
+        function restartGame() {
+            board = ['', '', '', '', '', '', '', '', ''];
+            gameActive = true;
+            cells.forEach(cell => {
+                cell.textContent = '';
+                cell.classList.remove('x', 'o');
+            });
+            statusText.textContent = `Player (${PLAYER_X}) Turn`;
+        }
+
+        initGame();
+    </script>
+</body>
+</html>
